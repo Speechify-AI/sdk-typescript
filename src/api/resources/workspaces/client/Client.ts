@@ -123,4 +123,305 @@ export class WorkspacesClient {
             "/v1/workspaces/current/entitlements",
         );
     }
+
+    /**
+     * @beta This endpoint is in pre-release and may change.
+     *
+     * Where the workspace's money stands, readable with an API key: the
+     * credit new work can spend (`available_usd`), credit a past-due
+     * invoice holds back (`held_usd`), the auto-recharge rule that tops
+     * the balance up, and this calendar month's spend against the
+     * workspace budget, in the same `monthly_spend`, `monthly_budget`,
+     * `monthly_budget_status` and `monthly_budget_remaining` fields a
+     * project reports. Poll it to show a balance in your own app or to warn
+     * before a `402`; the `workspace.spend_budget.*` webhooks push the
+     * budget crossings. Every amount is in US dollars, to the
+     * micro-dollar. To see what the spend went on, by model, project or
+     * API key, read `GET /v1/workspaces/current/usage`: its default window
+     * totals to this `monthly_spend`.
+     *
+     * Requires an API key granted `billing:read` (or an unrestricted key).
+     * A key pinned to a project is refused with `403`, as on every
+     * workspace-level read, and so is a key whose owner may not view the
+     * workspace's usage. A workspace with no billing account reads a zero
+     * balance.
+     *
+     * @param {WorkspacesClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Speechify.UnauthorizedError}
+     * @throws {@link Speechify.ForbiddenError}
+     * @throws {@link Speechify.ConflictError}
+     * @throws {@link Speechify.TooManyRequestsError}
+     * @throws {@link Speechify.InternalServerError}
+     * @throws {@link Speechify.BadGatewayError}
+     *
+     * @example
+     *     await client.workspaces.getBalance()
+     */
+    public getBalance(
+        requestOptions?: WorkspacesClient.RequestOptions,
+    ): core.HttpResponsePromise<Speechify.WorkspaceBalance> {
+        return core.HttpResponsePromise.fromPromise(this.__getBalance(requestOptions));
+    }
+
+    private async __getBalance(
+        requestOptions?: WorkspacesClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Speechify.WorkspaceBalance>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "Speechify-Version": requestOptions?.version ?? this._options?.version ?? "2026-09-30",
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    ((await core.Supplier.get(this._options.environment)) ?? environments.SpeechifyEnvironment.Default)
+                        .base,
+                "v1/workspaces/current/balance",
+            ),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Speechify.WorkspaceBalance, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 401:
+                    throw new Speechify.UnauthorizedError(_response.error.body as unknown, _response.rawResponse);
+                case 403:
+                    throw new Speechify.ForbiddenError(_response.error.body as Speechify.Error_, _response.rawResponse);
+                case 409:
+                    throw new Speechify.ConflictError(_response.error.body as unknown, _response.rawResponse);
+                case 429:
+                    throw new Speechify.TooManyRequestsError(
+                        _response.error.body as Speechify.Error_,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new Speechify.InternalServerError(
+                        _response.error.body as Speechify.Error_,
+                        _response.rawResponse,
+                    );
+                case 502:
+                    throw new Speechify.BadGatewayError(
+                        _response.error.body as Speechify.Error_,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.SpeechifyError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/v1/workspaces/current/balance",
+        );
+    }
+
+    /**
+     * @beta This endpoint is in pre-release and may change.
+     *
+     * What the workspace's usage cost over a window, grouped by model,
+     * project or API key, readable with an API key. Each group carries the
+     * metered quantity in its product's unit and its cost in US dollars.
+     * Use it to charge usage back to your own customers or to see what
+     * moved the bill. The figures are informational: an invoice also
+     * carries fees, discounts, credits and taxes this report does not.
+     *
+     * The window defaults to the calendar month (UTC) to date. For that
+     * window `total_cost_usd` is the balance read's `monthly_spend`
+     * (`GET /v1/workspaces/current/balance`) as of `as_of`, the same
+     * figure the workspace budget is enforced on. For any other window the
+     * total is the sum of its groups. Every window is priced as it was
+     * billed, as `monthly_spend` is: usage from before a plan change is
+     * priced at the rates of the plan it ran on. A window must start at
+     * least a minute inside the last 100 days; an older `starting_at` is
+     * refused with `400`. An `ending_at` later than now reads to now.
+     *
+     * Each group's cost is its share of the total in proportion to what the
+     * usage rated at, rounded to the micro-dollar by largest remainder, so
+     * the groups add up to `total_cost_usd` to the micro-dollar: round a
+     * sum of them to 6 decimal places to match it exactly. When there is
+     * nothing to apportion `monthly_spend` by (no usage rated yet, or a
+     * credit among the groups), each group keeps what it rated at and the
+     * total is their sum. A group is one `value` for one `product`: the
+     * same model can appear once for `tts` and once for `calls`.
+     *
+     * Figures can be up to a minute old; `as_of` is when they were read.
+     * Groups are ordered by `value`, the `null` group last, and paginate
+     * with `cursor` while `has_more` is true. Every page of one walk reads
+     * the figures and the window its first page read, even after the month
+     * turns, so the pages add up to the total each carries; a cursor names
+     * its window by itself, and a `group_by`, `starting_at` or `ending_at`
+     * sent with it that names another window is refused with `400`. A
+     * cursor stays usable for at least 15 minutes after `as_of`, after
+     * which it is refused with `400` and the query must be repeated.
+     *
+     * Reading figures that are not cached asks the billing provider once
+     * for each plan the window ran on, so each workspace may make 12 such
+     * asks a minute; past that, or when every workspace together reads too
+     * fast, the request is refused with `429` and a `Retry-After` header.
+     * Repeating a query within a minute is answered from cache and does not
+     * count.
+     *
+     * Requires an API key granted `billing:read` (or an unrestricted key).
+     * A key pinned to a project is refused with `403`, as on every
+     * workspace-level read, and so is a key whose owner may not view the
+     * workspace's usage.
+     *
+     * @param {Speechify.GetUsageReportWorkspacesRequest} request
+     * @param {WorkspacesClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Speechify.BadRequestError}
+     * @throws {@link Speechify.UnauthorizedError}
+     * @throws {@link Speechify.ForbiddenError}
+     * @throws {@link Speechify.ConflictError}
+     * @throws {@link Speechify.TooManyRequestsError}
+     * @throws {@link Speechify.InternalServerError}
+     * @throws {@link Speechify.BadGatewayError}
+     * @throws {@link Speechify.ServiceUnavailableError}
+     *
+     * @example
+     *     await client.workspaces.getUsageReport({
+     *         group_by: "model",
+     *         starting_at: "2026-11-01T00:00:00Z",
+     *         ending_at: "2026-11-27T12:00:00Z"
+     *     })
+     */
+    public async getUsageReport(
+        request: Speechify.GetUsageReportWorkspacesRequest,
+        requestOptions?: WorkspacesClient.RequestOptions,
+    ): Promise<core.Page<Speechify.WorkspaceUsageGroup, Speechify.WorkspaceUsageReport>> {
+        const list = core.HttpResponsePromise.interceptFunction(
+            async (
+                request: Speechify.GetUsageReportWorkspacesRequest,
+            ): Promise<core.WithRawResponse<Speechify.WorkspaceUsageReport>> => {
+                const { group_by: groupBy, starting_at: startingAt, ending_at: endingAt, cursor, limit } = request;
+                const _queryParams: Record<string, unknown> = {
+                    group_by: groupBy,
+                    starting_at: startingAt != null ? startingAt : undefined,
+                    ending_at: endingAt != null ? endingAt : undefined,
+                    cursor,
+                    limit,
+                };
+                const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+                const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+                    _authRequest.headers,
+                    this._options?.headers,
+                    mergeOnlyDefinedHeaders({
+                        "Speechify-Version": requestOptions?.version ?? this._options?.version ?? "2026-09-30",
+                    }),
+                    requestOptions?.headers,
+                );
+                const _response = await core.fetcher({
+                    url: core.url.join(
+                        (await core.Supplier.get(this._options.baseUrl)) ??
+                            (
+                                (await core.Supplier.get(this._options.environment)) ??
+                                environments.SpeechifyEnvironment.Default
+                            ).base,
+                        "v1/workspaces/current/usage",
+                    ),
+                    method: "GET",
+                    headers: _headers,
+                    queryString: core.url
+                        .queryBuilder()
+                        .addMany(_queryParams)
+                        .mergeAdditional(requestOptions?.queryParams)
+                        .build(),
+                    timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+                    maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+                    abortSignal: requestOptions?.abortSignal,
+                    fetchFn: this._options?.fetch,
+                    logging: this._options.logging,
+                });
+                if (_response.ok) {
+                    return {
+                        data: _response.body as Speechify.WorkspaceUsageReport,
+                        rawResponse: _response.rawResponse,
+                    };
+                }
+                if (_response.error.reason === "status-code") {
+                    switch (_response.error.statusCode) {
+                        case 400:
+                            throw new Speechify.BadRequestError(_response.error.body as unknown, _response.rawResponse);
+                        case 401:
+                            throw new Speechify.UnauthorizedError(
+                                _response.error.body as unknown,
+                                _response.rawResponse,
+                            );
+                        case 403:
+                            throw new Speechify.ForbiddenError(
+                                _response.error.body as Speechify.Error_,
+                                _response.rawResponse,
+                            );
+                        case 409:
+                            throw new Speechify.ConflictError(_response.error.body as unknown, _response.rawResponse);
+                        case 429:
+                            throw new Speechify.TooManyRequestsError(
+                                _response.error.body as Speechify.Error_,
+                                _response.rawResponse,
+                            );
+                        case 500:
+                            throw new Speechify.InternalServerError(
+                                _response.error.body as Speechify.Error_,
+                                _response.rawResponse,
+                            );
+                        case 502:
+                            throw new Speechify.BadGatewayError(
+                                _response.error.body as Speechify.Error_,
+                                _response.rawResponse,
+                            );
+                        case 503:
+                            throw new Speechify.ServiceUnavailableError(
+                                _response.error.body as Speechify.Error_,
+                                _response.rawResponse,
+                            );
+                        default:
+                            throw new errors.SpeechifyError({
+                                statusCode: _response.error.statusCode,
+                                body: _response.error.body,
+                                rawResponse: _response.rawResponse,
+                            });
+                    }
+                }
+                return handleNonStatusCodeError(
+                    _response.error,
+                    _response.rawResponse,
+                    "GET",
+                    "/v1/workspaces/current/usage",
+                );
+            },
+        );
+        const dataWithRawResponse = await list(request).withRawResponse();
+        return new core.Page<Speechify.WorkspaceUsageGroup, Speechify.WorkspaceUsageReport>({
+            response: dataWithRawResponse.data,
+            rawResponse: dataWithRawResponse.rawResponse,
+            hasNextPage: (response) =>
+                response?.next_cursor != null &&
+                !(typeof response?.next_cursor === "string" && response?.next_cursor === ""),
+            getItems: (response) => response?.groups ?? [],
+            loadPage: (response) => {
+                return list(core.setObjectProperty(request, "cursor", response?.next_cursor));
+            },
+        });
+    }
 }

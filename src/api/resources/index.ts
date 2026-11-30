@@ -8,4 +8,6 @@ export * from "./voices/client/requests/index.js";
 export * as voices from "./voices/index.js";
 export * from "./voices/types/index.js";
 export * as webhooks from "./webhooks/index.js";
+export * from "./workspaces/client/requests/index.js";
 export * as workspaces from "./workspaces/index.js";
+export * from "./workspaces/types/index.js";

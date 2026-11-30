@@ -11,7 +11,7 @@ describe("WorkspacesClient", () => {
             maxRetries: 0,
             token: "test",
             version: "test",
-            environment: { base: server.baseUrl, production: server.baseUrl },
+            environment: { base: server.baseUrl, websocket: server.baseUrl },
         });
 
         const rawResponseBody = {
@@ -75,7 +75,7 @@ describe("WorkspacesClient", () => {
             maxRetries: 0,
             token: "test",
             version: "test",
-            environment: { base: server.baseUrl, production: server.baseUrl },
+            environment: { base: server.baseUrl, websocket: server.baseUrl },
         });
 
         const rawResponseBody = { key: "value" };
@@ -99,7 +99,7 @@ describe("WorkspacesClient", () => {
             maxRetries: 0,
             token: "test",
             version: "test",
-            environment: { base: server.baseUrl, production: server.baseUrl },
+            environment: { base: server.baseUrl, websocket: server.baseUrl },
         });
 
         const rawResponseBody = { error: { code: "endpoint_moved", message: "message" } };
@@ -123,7 +123,7 @@ describe("WorkspacesClient", () => {
             maxRetries: 0,
             token: "test",
             version: "test",
-            environment: { base: server.baseUrl, production: server.baseUrl },
+            environment: { base: server.baseUrl, websocket: server.baseUrl },
         });
 
         const rawResponseBody = { error: { code: "endpoint_moved", message: "message" } };
@@ -139,5 +139,431 @@ describe("WorkspacesClient", () => {
         await expect(async () => {
             return await client.workspaces.getEntitlements();
         }).rejects.toThrow(Speechify.InternalServerError);
+    });
+
+    test("getBalance (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new SpeechifyClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: { base: server.baseUrl, websocket: server.baseUrl },
+        });
+
+        const rawResponseBody = {
+            available_usd: 88.62,
+            held_usd: 0,
+            auto_recharge: { enabled: true, amount_usd: 50, threshold_usd: 10 },
+            monthly_spend: 128.4412,
+            monthly_budget: 500,
+            monthly_budget_status: "ok",
+            monthly_budget_remaining: 371.5588,
+            as_of: "2026-11-27T12:00:05Z",
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v1/workspaces/current/balance")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.workspaces.getBalance();
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("getBalance (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new SpeechifyClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: { base: server.baseUrl, websocket: server.baseUrl },
+        });
+
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .get("/v1/workspaces/current/balance")
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.workspaces.getBalance();
+        }).rejects.toThrow(Speechify.UnauthorizedError);
+    });
+
+    test("getBalance (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new SpeechifyClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: { base: server.baseUrl, websocket: server.baseUrl },
+        });
+
+        const rawResponseBody = { error: { code: "endpoint_moved", message: "message" } };
+
+        server
+            .mockEndpoint()
+            .get("/v1/workspaces/current/balance")
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.workspaces.getBalance();
+        }).rejects.toThrow(Speechify.ForbiddenError);
+    });
+
+    test("getBalance (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new SpeechifyClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: { base: server.baseUrl, websocket: server.baseUrl },
+        });
+
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .get("/v1/workspaces/current/balance")
+            .respondWith()
+            .statusCode(409)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.workspaces.getBalance();
+        }).rejects.toThrow(Speechify.ConflictError);
+    });
+
+    test("getBalance (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new SpeechifyClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: { base: server.baseUrl, websocket: server.baseUrl },
+        });
+
+        const rawResponseBody = { error: { code: "endpoint_moved", message: "message" } };
+
+        server
+            .mockEndpoint()
+            .get("/v1/workspaces/current/balance")
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.workspaces.getBalance();
+        }).rejects.toThrow(Speechify.TooManyRequestsError);
+    });
+
+    test("getBalance (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new SpeechifyClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: { base: server.baseUrl, websocket: server.baseUrl },
+        });
+
+        const rawResponseBody = { error: { code: "endpoint_moved", message: "message" } };
+
+        server
+            .mockEndpoint()
+            .get("/v1/workspaces/current/balance")
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.workspaces.getBalance();
+        }).rejects.toThrow(Speechify.InternalServerError);
+    });
+
+    test("getBalance (7)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new SpeechifyClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: { base: server.baseUrl, websocket: server.baseUrl },
+        });
+
+        const rawResponseBody = { error: { code: "endpoint_moved", message: "message" } };
+
+        server
+            .mockEndpoint()
+            .get("/v1/workspaces/current/balance")
+            .respondWith()
+            .statusCode(502)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.workspaces.getBalance();
+        }).rejects.toThrow(Speechify.BadGatewayError);
+    });
+
+    test("getUsageReport (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new SpeechifyClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: { base: server.baseUrl, websocket: server.baseUrl },
+        });
+
+        const rawResponseBody = {
+            has_more: false,
+            starting_at: "2026-11-01T00:00:00Z",
+            ending_at: "2026-11-27T12:00:00Z",
+            group_by: "model",
+            total_cost_usd: 128.4412,
+            groups: [
+                { value: "gpt-5-mini", product: "llm", quantity: 3.7912, unit: "usd", cost_usd: 3.7912 },
+                { value: "simba-3.2", product: "tts", quantity: 2000000, unit: "characters", cost_usd: 20 },
+                { value: "simba-3.5", product: "calls", quantity: 120.5, unit: "minutes", cost_usd: 12.05 },
+                { value: "simba-3.5", product: "tts", quantity: 9260000, unit: "characters", cost_usd: 92.6 },
+            ],
+            as_of: "2026-11-27T12:00:05Z",
+        };
+
+        server
+            .mockEndpoint()
+            .get("/v1/workspaces/current/usage")
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const expected = rawResponseBody;
+        const page = await client.workspaces.getUsageReport({
+            group_by: "model",
+            starting_at: "2026-11-01T00:00:00Z",
+            ending_at: "2026-11-27T12:00:00Z",
+        });
+
+        expect(expected.groups).toEqual(page.data);
+    });
+
+    test("getUsageReport (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new SpeechifyClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: { base: server.baseUrl, websocket: server.baseUrl },
+        });
+
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .get("/v1/workspaces/current/usage")
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.workspaces.getUsageReport({
+                group_by: "model",
+            });
+        }).rejects.toThrow(Speechify.BadRequestError);
+    });
+
+    test("getUsageReport (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new SpeechifyClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: { base: server.baseUrl, websocket: server.baseUrl },
+        });
+
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .get("/v1/workspaces/current/usage")
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.workspaces.getUsageReport({
+                group_by: "model",
+            });
+        }).rejects.toThrow(Speechify.UnauthorizedError);
+    });
+
+    test("getUsageReport (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new SpeechifyClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: { base: server.baseUrl, websocket: server.baseUrl },
+        });
+
+        const rawResponseBody = { error: { code: "endpoint_moved", message: "message" } };
+
+        server
+            .mockEndpoint()
+            .get("/v1/workspaces/current/usage")
+            .respondWith()
+            .statusCode(403)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.workspaces.getUsageReport({
+                group_by: "model",
+            });
+        }).rejects.toThrow(Speechify.ForbiddenError);
+    });
+
+    test("getUsageReport (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new SpeechifyClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: { base: server.baseUrl, websocket: server.baseUrl },
+        });
+
+        const rawResponseBody = { key: "value" };
+
+        server
+            .mockEndpoint()
+            .get("/v1/workspaces/current/usage")
+            .respondWith()
+            .statusCode(409)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.workspaces.getUsageReport({
+                group_by: "model",
+            });
+        }).rejects.toThrow(Speechify.ConflictError);
+    });
+
+    test("getUsageReport (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new SpeechifyClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: { base: server.baseUrl, websocket: server.baseUrl },
+        });
+
+        const rawResponseBody = { error: { code: "endpoint_moved", message: "message" } };
+
+        server
+            .mockEndpoint()
+            .get("/v1/workspaces/current/usage")
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.workspaces.getUsageReport({
+                group_by: "model",
+            });
+        }).rejects.toThrow(Speechify.TooManyRequestsError);
+    });
+
+    test("getUsageReport (7)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new SpeechifyClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: { base: server.baseUrl, websocket: server.baseUrl },
+        });
+
+        const rawResponseBody = { error: { code: "endpoint_moved", message: "message" } };
+
+        server
+            .mockEndpoint()
+            .get("/v1/workspaces/current/usage")
+            .respondWith()
+            .statusCode(500)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.workspaces.getUsageReport({
+                group_by: "model",
+            });
+        }).rejects.toThrow(Speechify.InternalServerError);
+    });
+
+    test("getUsageReport (8)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new SpeechifyClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: { base: server.baseUrl, websocket: server.baseUrl },
+        });
+
+        const rawResponseBody = { error: { code: "endpoint_moved", message: "message" } };
+
+        server
+            .mockEndpoint()
+            .get("/v1/workspaces/current/usage")
+            .respondWith()
+            .statusCode(502)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.workspaces.getUsageReport({
+                group_by: "model",
+            });
+        }).rejects.toThrow(Speechify.BadGatewayError);
+    });
+
+    test("getUsageReport (9)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new SpeechifyClient({
+            maxRetries: 0,
+            token: "test",
+            version: "test",
+            environment: { base: server.baseUrl, websocket: server.baseUrl },
+        });
+
+        const rawResponseBody = { error: { code: "endpoint_moved", message: "message" } };
+
+        server
+            .mockEndpoint()
+            .get("/v1/workspaces/current/usage")
+            .respondWith()
+            .statusCode(503)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.workspaces.getUsageReport({
+                group_by: "model",
+            });
+        }).rejects.toThrow(Speechify.ServiceUnavailableError);
     });
 });
