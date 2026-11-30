@@ -1,5 +1,6 @@
 export * from "./AudioOutputFormat.js";
 export * from "./AudioStreamOutputFormat.js";
+export * from "./AutoRechargeStatusResponse.js";
 export * from "./BillingEntitlements.js";
 export * from "./ConsentChallenge.js";
 export * from "./EntitlementsResponse.js";
@@ -46,3 +47,6 @@ export * from "./WatermarkVerificationResponse.js";
 export * from "./WebhookDeliveryStatus.js";
 export * from "./WebhookEndpoint.js";
 export * from "./WebhookEndpointDelivery.js";
+export * from "./WorkspaceBalance.js";
+export * from "./WorkspaceUsageGroup.js";
+export * from "./WorkspaceUsageReport.js";
