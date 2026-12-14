@@ -1,6 +1,6 @@
 {
     "name": "@speechify/api",
-    "version": "5.0.0",
+    "version": "5.0.1",
     "private": false,
     "repository": {
         "type": "git",
@@ -44,6 +44,17 @@
                 "default": "./dist/cjs/api/resources/models/exports.js"
             },
             "default": "./dist/cjs/api/resources/models/exports.js"
+        },
+        "./auth": {
+            "import": {
+                "types": "./dist/esm/api/resources/auth/exports.d.mts",
+                "default": "./dist/esm/api/resources/auth/exports.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/api/resources/auth/exports.d.ts",
+                "default": "./dist/cjs/api/resources/auth/exports.js"
+            },
+            "default": "./dist/cjs/api/resources/auth/exports.js"
         },
         "./voices": {
             "import": {
