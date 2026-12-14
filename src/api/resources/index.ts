@@ -1,6 +1,8 @@
 export * from "./audio/client/requests/index.js";
 export * as audio from "./audio/index.js";
 export * from "./audio/types/index.js";
+export * from "./auth/client/requests/index.js";
+export * as auth from "./auth/index.js";
 export * as models from "./models/index.js";
 export * from "./projects/client/requests/index.js";
 export * as projects from "./projects/index.js";
@@ -8,4 +10,6 @@ export * from "./voices/client/requests/index.js";
 export * as voices from "./voices/index.js";
 export * from "./voices/types/index.js";
 export * as webhooks from "./webhooks/index.js";
+export * from "./workspaces/client/requests/index.js";
 export * as workspaces from "./workspaces/index.js";
+export * from "./workspaces/types/index.js";

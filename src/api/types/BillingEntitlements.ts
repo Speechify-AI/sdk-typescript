@@ -60,6 +60,13 @@ export interface BillingEntitlements {
      */
     voice_cloning_consent_exempt: boolean;
     /**
+     * Whether this workspace may open Speechify Dictation sessions
+     * (`GET /v1/audio/dictation/ws`). Read-only: the Free, Starter, Pro,
+     * Scale and Enterprise plans include it, grandfathered plans do not,
+     * and Speechify can override it for a workspace.
+     */
+    dictation_access: boolean;
+    /**
      * Largest single manual prepaid top-up accepted, in whole US dollars.
      * 0 means adding prepaid credit is not included in the plan. This is
      * the enforced amount, so a top-up of exactly this value succeeds; a

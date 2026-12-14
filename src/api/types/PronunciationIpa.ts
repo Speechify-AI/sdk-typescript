@@ -7,7 +7,7 @@ import type * as Speechify from "../index.js";
  */
 export interface PronunciationIpa {
     text: Speechify.PronunciationIpaText;
-    /** The phones to say `text` with, from the model's phone set, separated by spaces or `|`: for example `s p ˈiː tʃ ɪ f aɪ` or `s|p|ˈiː|tʃ|ɪ|f|aɪ`. 1 to 64 phones. Stress marks belong to the vowel they stress (`ˈiː` is one phone), and phones compare after Unicode NFC normalization, so a precomposed and a decomposed spelling of the same phone are equal. A phone the model does not know returns `400 validation_failed` naming it. */
+    /** The phones to say `text` with, from the model's phone set for the request's language (Simba 3.5 reads one set in English and another in every other language), separated by spaces or `|`: for example `s p ˈiː tʃ ɪ f aɪ` or `s|p|ˈiː|tʃ|ɪ|f|aɪ`. 1 to 64 phones. Stress marks belong to the vowel they stress (`ˈiː` is one phone), and phones compare after Unicode NFC normalization, so a precomposed and a decomposed spelling of the same phone are equal. A phone the model does not know returns `400 validation_failed` naming it. */
     ipa: string;
     case_sensitive?: Speechify.PronunciationCaseSensitive | undefined;
 }
