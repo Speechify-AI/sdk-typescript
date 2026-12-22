@@ -1,5 +1,10 @@
 # Speechify TypeScript Library
 
+> **This package is no longer supported.** Call the HTTP API directly instead: every method here is one request.
+> [Moving off the SDKs](https://docs.speechify.ai/build/guides/get-started/official-sdks) has the endpoint for each method.
+>
+> Code that uses this package keeps working. It gets no new fields, models or endpoints.
+
 [![fern shield](https://img.shields.io/badge/%F0%9F%8C%BF-Built%20with%20Fern-brightgreen)](https://buildwithfern.com?utm_source=github&utm_medium=github&utm_campaign=readme&utm_source=https%3A%2F%2Fgithub.com%2FSpeechify-AI%2Fsdk-typescript)
 [![npm shield](https://img.shields.io/npm/v/@speechify/api)](https://www.npmjs.com/package/@speechify/api)
 
